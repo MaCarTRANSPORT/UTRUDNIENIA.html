@@ -855,7 +855,7 @@
 
       if (mode === 'zgloszenie') {
         lines.push(`Zgłaszam utrudnienie od godz. ${gStart}, na odcinku drogi ${droga}, pomiędzy ${odcinek}.`);
-        lines.push(`- od km ${kmOd} do ${kmDo}. Jezdnia ${jezdnia}, strona ${strona}, kierunek ${kierunek}`);
+        lines.push(`- od km ${kmOd} do ${kmDo} ${jezdnia} ${strona}, kierunek ${kierunek}`);
         lines.push(`- zwężenie z pasa ${pasZ} do ${pasDo}`);
         lines.push(`- ${typ}: ${opis}`);
         lines.push(`- ograniczenie prędkości do ${predkosc} km/h`);
@@ -863,17 +863,12 @@
         if (vms) {
           lines.push(`Poproszę o umieszczenie informacji / ostrzeżenia na VMS.`);
         }
+        lines.push('');
+        lines.push(nadawca);
       } else {
         lines.push(`Odwołuję utrudnienie od godz. ${gStart}, na odcinku drogi ${droga}, pomiędzy ${odcinek}.`);
-        lines.push(`- od km ${kmOd} do ${kmDo}. Jezdnia ${jezdnia}, strona ${strona}, kierunek ${kierunek}`);
-        lines.push(`- przywrócono przejezdność (${typ}: ${opis})`);
-        if (vms) {
-          lines.push(`Poproszę o zdjęcie informacji / ostrzeżenia z VMS.`);
-        }
+        lines.push(`- od km ${kmOd} do ${kmDo} ${jezdnia} ${strona}, kierunek ${kierunek}`);
       }
-
-      lines.push('');
-      lines.push(nadawca);
 
       document.getElementById('preview').value = lines.join('\n');
     }
