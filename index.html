@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zgłoszenie / Odwołanie utrudnienia</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #ea580c;
+      --ok: #16a34a;
+      --chip-bg: #e2e8f0;
+      --chip-text: #1e293b;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .mode-btn.active.zgloszenie {
+      border-color: var(--primary);
+      background: #fff7ed;
+      color: var(--primary);
+    }
+
+    .mode-btn.active.odwolanie {
+      border-color: var(--ok);
+      background: #f0fdf4;
+      color: var(--ok);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn-save-chip {
+      flex-shrink: 0;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-save-chip:hover {
+      background: #e2e8f0;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: #94a3b8;
+    }
+
+    .chip.selected-phone {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .chip.selected-wa {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .chip.selected-email {
+      background: #ffedd5;
+      border-color: #ea580c;
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    .chip .del {
+      color: var(--danger);
+      font-weight: 800;
+      padding: 0 2px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .recipient-block {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .recipient-block:first-child {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .selected-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-left: 6px;
+    }
+
+    textarea#preview {
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      background: #f8fafc;
+      resize: vertical;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    .btn-action {
+      padding: 13px 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-copy { background: #334155; }
+    .btn-sms { background: #2563eb; }
+    .btn-wa { background: #16a34a; }
+    .btn-mail { background: #ea580c; }
+
+    .btn-clear {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wa-multi-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+    }
+
+    .wa-multi-box.show {
+      display: block;
+    }
+
+    .wa-multi-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .wa-link-btn {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚧 Dyżurny – Zgłoszenie / Odwołanie utrudnienia</h1>
+
+    <div class="card">
+      <div class="mode-switch">
+        <button id="btnZgloszenie" class="mode-btn active zgloszenie" onclick="setMode('zgloszenie')">
+          ⚠️ Zgłoszenie utrudnienia
+        </button>
+        <button id="btnOdwolanie" class="mode-btn odwolanie" onclick="setMode('odwolanie')">
+          ✅ Odwołanie utrudnienia
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div class="field">
+          <label for="godzStart">Godzina zgłoszenia / odwołania</label>
+          <div class="input-row">
+            <input type="text" id="godzStart" placeholder="np. 14:30" />
+            <button class="btn-save-chip" onclick="setNow('godzStart')">Teraz</button>
+            <button class="btn-save-chip" onclick="saveChip('godzStart')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-godzStart"></div>
+        </div>
+
+        <div class="field">
+          <label for="godzKoniec">Planowane zakończenie, godz.</label>
+          <div class="input-row">
+            <input type="text" id="godzKoniec" placeholder="np. 18:00" />
+            <button class="btn-save-chip" onclick="saveChip('godzKoniec')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-godzKoniec"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="droga">Droga</label>
+          <div class="input-row">
+            <input type="text" id="droga" placeholder="np. S6 / DK11" />
+            <button class="btn-save-chip" onclick="saveChip('droga')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-droga"></div>
+        </div>
+
+        <div class="field">
+          <label for="odcinek">Odcinek (pomiędzy...)</label>
+          <div class="input-row">
+            <input type="text" id="odcinek" placeholder="np. Kołobrzeg Zachód – Ustronie Morskie" />
+            <button class="btn-save-chip" onclick="saveChip('odcinek')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-odcinek"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="kmOd">Od km</label>
+          <div class="input-row">
+            <input type="text" id="kmOd" placeholder="np. 112+400" />
+            <button class="btn-save-chip" onclick="saveChip('kmOd')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-kmOd"></div>
+        </div>
+
+        <div class="field">
+          <label for="kmDo">Do km</label>
+          <div class="input-row">
+            <input type="text" id="kmDo" placeholder="np. 115+000" />
+            <button class="btn-save-chip" onclick="saveChip('kmDo')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-kmDo"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="jezdnia">Jezdnia</label>
+          <div class="input-row">
+            <input type="text" id="jezdnia" placeholder="np. prawa / lewa / główna" />
+            <button class="btn-save-chip" onclick="saveChip('jezdnia')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-jezdnia"></div>
+        </div>
+
+        <div class="field">
+          <label for="strona">Strona</label>
+          <div class="input-row">
+            <input type="text" id="strona" placeholder="np. prawa / lewa" />
+            <button class="btn-save-chip" onclick="saveChip('strona')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-strona"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="kierunek">Kierunek</label>
+          <div class="input-row">
+            <input type="text" id="kierunek" placeholder="np. Koszalin / Szczecin" />
+            <button class="btn-save-chip" onclick="saveChip('kierunek')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-kierunek"></div>
+        </div>
+
+        <div class="field">
+          <label for="predkosc">Ograniczenie prędkości (km/h)</label>
+          <div class="input-row">
+            <input type="text" id="predkosc" placeholder="np. 80 / 60" />
+            <button class="btn-save-chip" onclick="saveChip('predkosc')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-predkosc"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="pasZ">Zwężenie z pasa</label>
+          <div class="input-row">
+            <input type="text" id="pasZ" placeholder="np. dwóch pasów" />
+            <button class="btn-save-chip" onclick="saveChip('pasZ')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-pasZ"></div>
+        </div>
+
+        <div class="field">
+          <label for="pasDo">do pasa</label>
+          <div class="input-row">
+            <input type="text" id="pasDo" placeholder="np. jednego pasa (lewego)" />
+            <button class="btn-save-chip" onclick="saveChip('pasDo')">+ Zapisz</button>
+          </div>
+          <div class="chips" id="chips-pasDo"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Rodzaj zdarzenia / prac</label>
+        <div class="radio-group">
+          <label><input type="radio" name="typ" value="wypadek" checked onchange="renderMessage()"> Wypadek</label>
+          <label><input type="radio" name="typ" value="prace naprawcze" onchange="renderMessage()"> Prace naprawcze</label>
+          <label><input type="radio" name="typ" value="prace utrzymaniowe" onchange="renderMessage()"> Prace utrzymaniowe</label>
+        </div>
+        <div class="input-row">
+          <input type="text" id="opis" placeholder="Opis zdarzenia lub prac..." />
+          <button class="btn-save-chip" onclick="saveChip('opis')">+ Zapisz</button>
+        </div>
+        <div class="chips" id="chips-opis"></div>
+      </div>
+
+      <div class="field">
+        <label for="nadawca">Identyfikator wysyłającego (podpis na dole)</label>
+        <div class="input-row">
+          <input type="text" id="nadawca" placeholder="np. Dyżurny POK Kołobrzeg – Marcin" />
+          <button class="btn-save-chip" onclick="saveChip('nadawca')">+ Zapisz</button>
+        </div>
+        <div class="chips" id="chips-nadawca"></div>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="vms" checked onchange="renderMessage()" />
+        <label for="vms" style="margin:0; color:var(--text);">Dołącz prośbę o informację / ostrzeżenie na VMS</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="recipient-block">
+        <label for="phoneInput">
+          Odbiorcy SMS (możesz zaznaczyć wielu naraz)
+          <span id="count-phone" class="selected-count"></span>
+        </label>
+        <div class="input-row">
+          <input type="text" id="phoneInput" placeholder="np. Dyżurny | 600123456 lub sam numer" />
+          <button class="btn-save-chip" onclick="addRecipient('phone')">+ Dodaj</button>
+          <button class="btn-save-chip" onclick="clearSelectedRecipients('phone')" title="Odznacz wszystkich">Odznacz</button>
+        </div>
+        <div class="chips" id="chips-phone"></div>
+      </div>
+
+      <div class="recipient-block">
+        <label for="waInput">
+          Odbiorcy WhatsApp (możesz zaznaczyć wielu naraz)
+          <span id="count-wa" class="selected-count"></span>
+        </label>
+        <div class="input-row">
+          <input type="text" id="waInput" placeholder="np. Kierownik | 48600123456 lub 600123456" />
+          <button class="btn-save-chip" onclick="addRecipient('wa')">+ Dodaj</button>
+          <button class="btn-save-chip" onclick="clearSelectedRecipients('wa')" title="Odznacz wszystkich">Odznacz</button>
+        </div>
+        <div class="chips" id="chips-wa"></div>
+        <div class="hint">Dla Polski wystarczy 9 cyfr — aplikacja automatycznie doda kod 48 w linku WhatsApp.</div>
+      </div>
+
+      <div class="recipient-block">
+        <label for="emailInput">
+          Odbiorcy E-mail (możesz zaznaczyć wielu naraz)
+          <span id="count-email" class="selected-count"></span>
+        </label>
+        <div class="input-row">
+          <input type="text" id="emailInput" placeholder="np. PID | pid@przyklad.pl lub sam e-mail" />
+          <button class="btn-save-chip" onclick="addRecipient('email')">+ Dodaj</button>
+          <button class="btn-save-chip" onclick="clearSelectedRecipients('email')" title="Odznacz wszystkich">Odznacz</button>
+        </div>
+        <div class="chips" id="chips-email"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="preview">Podgląd gotowej wiadomości (możesz jeszcze ręcznie doprawić)</label>
+      <textarea id="preview"></textarea>
+
+      <div class="actions">
+        <button class="btn-action btn-copy" onclick="copyText()">📋 Kopiuj</button>
+        <button class="btn-action btn-sms" onclick="sendSMS()">💬 SMS</button>
+        <button class="btn-action btn-wa" onclick="sendWhatsApp()">🟢 WhatsApp</button>
+        <button class="btn-action btn-mail" onclick="sendEmail()">✉️ E-mail</button>
+      </div>
+
+      <div id="waMultiBox" class="wa-multi-box">
+        <div style="font-size:0.86rem; font-weight:700; color:#14532d;">
+          WhatsApp pozwala otworzyć jeden czat naraz — kliknij kolejno odbiorców (treść jest już wklejona w linku):
+        </div>
+        <div id="waMultiLinks" class="wa-multi-links"></div>
+      </div>
+
+      <button class="btn-clear" onclick="clearForm()">Wyczyść wpisane pola (przyciski i odbiorcy zostaną)</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Skopiowano do schowka!</div>
+
+  <script>
+    const FIELD_IDS = [
+      'godzStart', 'godzKoniec', 'droga', 'odcinek',
+      'kmOd', 'kmDo', 'jezdnia', 'strona', 'kierunek',
+      'pasZ', 'pasDo', 'opis', 'predkosc', 'nadawca'
+    ];
+
+    const STORAGE_KEY = 'utrudnienia_chips_v1';
+    const RECIPIENTS_KEY = 'utrudnienia_recipients_v3';
+
+    let mode = 'zgloszenie';
+    let savedChips = loadChips();
+    let recipients = loadRecipients();
+
+    function loadChips() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        droga: ['S6', 'DK11'],
+        jezdnia: ['prawa', 'lewa'],
+        strona: ['prawa', 'lewa'],
+        predkosc: ['80', '60', '40'],
+        pasZ: ['dwóch pasów', 'pasa awaryjnego'],
+        pasDo: ['jednego pasa (lewego)', 'jednego pasa (prawego)'],
+        opis: ['kolizja drogowa', 'sprzątanie nawierzchni', 'naprawa barier', 'koszenie poboczy']
+      };
+    }
+
+    function loadRecipients() {
+      try {
+        const raw = localStorage.getItem(RECIPIENTS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        phone: { list: [], selected: [] },
+        wa: { list: [], selected: [] },
+        email: { list: [], selected: [] }
+      };
+    }
+
+    function persistChips() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedChips));
+    }
+
+    function persistRecipients() {
+      localStorage.setItem(RECIPIENTS_KEY, JSON.stringify(recipients));
+    }
+
+    function parseEntry(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return { label: '', value: '' };
+      if (trimmed.includes('|')) {
+        const parts = trimmed.split('|');
+        const label = parts[0].trim();
+        const value = parts.slice(1).join('|').trim();
+        return { label: label || value, value: value || label };
+      }
+      return { label: trimmed, value: trimmed };
+    }
+
+    function normalizeWhatsAppPhone(num) {
+      let digits = (num || '').replace(/\D/g, '');
+      if (digits.length === 9) return '48' + digits;
+      return digits;
+    }
+
+    function renderAllChips() {
+      FIELD_IDS.forEach(id => {
+        const box = document.getElementById('chips-' + id);
+        if (!box) return;
+        box.innerHTML = '';
+        (savedChips[id] || []).forEach((val, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.title = 'Kliknij, aby wstawić';
+
+          const text = document.createElement('span');
+          text.textContent = val;
+          text.onclick = () => {
+            document.getElementById(id).value = val;
+            renderMessage();
+          };
+
+          const del = document.createElement('span');
+          del.className = 'del';
+          del.textContent = '×';
+          del.title = 'Usuń przycisk';
+          del.onclick = (e) => {
+            e.stopPropagation();
+            savedChips[id].splice(idx, 1);
+            persistChips();
+            renderAllChips();
+          };
+
+          chip.appendChild(text);
+          chip.appendChild(del);
+          box.appendChild(chip);
+        });
+      });
+
+      renderRecipientChips('phone', 'selected-phone');
+      renderRecipientChips('wa', 'selected-wa');
+      renderRecipientChips('email', 'selected-email');
+    }
+
+    function renderRecipientChips(kind, selectedClass) {
+      const box = document.getElementById('chips-' + kind);
+      const countEl = document.getElementById('count-' + kind);
+      if (!box) return;
+      box.innerHTML = '';
+
+      const group = recipients[kind];
+      if (!group) return;
+
+      const selectedCount = group.selected.length;
+      if (countEl) {
+        countEl.textContent = selectedCount > 0 ? `(zaznaczono: ${selectedCount})` : '';
+      }
+
+      group.list.forEach((rawEntry, idx) => {
+        const parsed = parseEntry(rawEntry);
+        const isSelected = group.selected.includes(parsed.value);
+
+        const chip = document.createElement('span');
+        chip.className = 'chip' + (isSelected ? ' ' + selectedClass : '');
+        chip.title = isSelected ? 'Kliknij, aby odznaczyć' : 'Kliknij, aby zaznaczyć';
+
+        const text = document.createElement('span');
+        text.textContent = (isSelected ? '✓ ' : '') + (parsed.label === parsed.value ? parsed.value : `${parsed.label} (${parsed.value})`);
+        text.onclick = () => {
+          toggleRecipient(kind, parsed.value);
+        };
+
+        const del = document.createElement('span');
+        del.className = 'del';
+        del.textContent = '×';
+        del.title = 'Usuń odbiorcę';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          group.list.splice(idx, 1);
+          group.selected = group.selected.filter(v => v !== parsed.value);
+          persistRecipients();
+          renderRecipientChips(kind, selectedClass);
+        };
+
+        chip.appendChild(text);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+    }
+
+    function addRecipient(kind) {
+      const inputId = kind + 'Input';
+      const input = document.getElementById(inputId);
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const parsed = parseEntry(raw);
+      const group = recipients[kind];
+      const exists = group.list.some(item => parseEntry(item).value === parsed.value);
+
+      if (!exists) {
+        group.list.push(raw);
+      }
+      if (!group.selected.includes(parsed.value)) {
+        group.selected.push(parsed.value);
+      }
+
+      input.value = '';
+      persistRecipients();
+      renderRecipientChips(
+        kind,
+        kind === 'phone' ? 'selected-phone' : (kind === 'wa' ? 'selected-wa' : 'selected-email')
+      );
+      showToast(exists ? 'Zaznaczono odbiorcę' : 'Dodano i zaznaczono odbiorcę');
+    }
+
+    function toggleRecipient(kind, value) {
+      const group = recipients[kind];
+      if (group.selected.includes(value)) {
+        group.selected = group.selected.filter(v => v !== value);
+      } else {
+        group.selected.push(value);
+      }
+      persistRecipients();
+      renderRecipientChips(
+        kind,
+        kind === 'phone' ? 'selected-phone' : (kind === 'wa' ? 'selected-wa' : 'selected-email')
+      );
+    }
+
+    function clearSelectedRecipients(kind) {
+      recipients[kind].selected = [];
+      persistRecipients();
+      renderRecipientChips(
+        kind,
+        kind === 'phone' ? 'selected-phone' : (kind === 'wa' ? 'selected-wa' : 'selected-email')
+      );
+      if (kind === 'wa') {
+        document.getElementById('waMultiBox').classList.remove('show');
+      }
+      showToast('Odznaczono wszystkich');
+    }
+
+    function saveChip(id) {
+      const val = document.getElementById(id).value.trim();
+      if (!val) return;
+      if (!savedChips[id]) savedChips[id] = [];
+      if (!savedChips[id].includes(val)) {
+        savedChips[id].push(val);
+        persistChips();
+        renderAllChips();
+        showToast('Zapisano jako przycisk');
+      } else {
+        showToast('Ten przycisk już istnieje');
+      }
+    }
+
+    function setNow(id) {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      document.getElementById(id).value = `${hh}:${mm}`;
+      renderMessage();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnZgloszenie').classList.toggle('active', mode === 'zgloszenie');
+      document.getElementById('btnOdwolanie').classList.toggle('active', mode === 'odwolanie');
+      renderMessage();
+    }
+
+    function getVal(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function getSelectedTyp() {
+      const el = document.querySelector('input[name="typ"]:checked');
+      return el ? el.value : 'wypadek';
+    }
+
+    function renderMessage() {
+      const gStart = getVal('godzStart') || '.....';
+      const droga = getVal('droga') || '...';
+      const odcinek = getVal('odcinek') || '............';
+      const kmOd = getVal('kmOd') || '...';
+      const kmDo = getVal('kmDo') || '...';
+      const jezdnia = getVal('jezdnia') || '......';
+      const strona = getVal('strona') || '.......';
+      const kierunek = getVal('kierunek') || '........';
+      const pasZ = getVal('pasZ') || '.....';
+      const pasDo = getVal('pasDo') || '...........';
+      const typ = getSelectedTyp();
+      const opis = getVal('opis') || '.....';
+      const predkosc = getVal('predkosc') || '.....';
+      const gKoniec = getVal('godzKoniec') || '......';
+      const nadawca = getVal('nadawca') || '............';
+      const vms = document.getElementById('vms').checked;
+
+      let lines = [];
+
+      if (mode === 'zgloszenie') {
+        lines.push(`Zgłaszam utrudnienie od godz. ${gStart}, na odcinku drogi ${droga}, pomiędzy ${odcinek}.`);
+        lines.push(`- od km ${kmOd} do ${kmDo}. Jezdnia ${jezdnia}, strona ${strona}, kierunek ${kierunek}`);
+        lines.push(`- zwężenie z pasa ${pasZ} do ${pasDo}`);
+        lines.push(`- ${typ}: ${opis}`);
+        lines.push(`- ograniczenie prędkości do ${predkosc} km/h`);
+        lines.push(`- planowane zakończenie utrudnienia, godz.: ${gKoniec}`);
+        if (vms) {
+          lines.push(`Poproszę o umieszczenie informacji / ostrzeżenia na VMS.`);
+        }
+      } else {
+        lines.push(`Odwołuję utrudnienie od godz. ${gStart}, na odcinku drogi ${droga}, pomiędzy ${odcinek}.`);
+        lines.push(`- od km ${kmOd} do ${kmDo}. Jezdnia ${jezdnia}, strona ${strona}, kierunek ${kierunek}`);
+        lines.push(`- przywrócono przejezdność (${typ}: ${opis})`);
+        if (vms) {
+          lines.push(`Poproszę o zdjęcie informacji / ostrzeżenia z VMS.`);
+        }
+      }
+
+      lines.push('');
+      lines.push(nadawca);
+
+      document.getElementById('preview').value = lines.join('\n');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText() {
+      const txt = document.getElementById('preview').value;
+      navigator.clipboard.writeText(txt).then(() => {
+        showToast('Skopiowano wiadomość!');
+      }).catch(() => {
+        document.getElementById('preview').select();
+        document.execCommand('copy');
+        showToast('Skopiowano wiadomość!');
+      });
+    }
+
+    function sendSMS() {
+      const txt = encodeURIComponent(document.getElementById('preview').value);
+      const phones = recipients.phone.selected
+        .map(p => p.replace(/\s+/g, ''))
+        .filter(Boolean)
+        .join(',');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const sep = isIOS ? '&' : '?';
+      window.location.href = `sms:${phones}${sep}body=${txt}`;
+    }
+
+    function sendWhatsApp() {
+      const txt = encodeURIComponent(document.getElementById('preview').value);
+      const selected = recipients.wa.selected;
+      const multiBox = document.getElementById('waMultiBox');
+      const multiLinks = document.getElementById('waMultiLinks');
+
+      if (selected.length === 0) {
+        multiBox.classList.remove('show');
+        window.open(`https://wa.me/?text=${txt}`, '_blank');
+      } else if (selected.length === 1) {
+        multiBox.classList.remove('show');
+        const num = normalizeWhatsAppPhone(selected[0]);
+        window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
+      } else {
+        multiLinks.innerHTML = '';
+        selected.forEach(val => {
+          const found = recipients.wa.list.find(item => parseEntry(item).value === val);
+          const label = found ? parseEntry(found).label : val;
+          const num = normalizeWhatsAppPhone(val);
+          const a = document.createElement('a');
+          a.className = 'wa-link-btn';
+          a.href = `https://wa.me/${num}?text=${txt}`;
+          a.target = '_blank';
+          a.textContent = `Otwórz: ${label}`;
+          multiLinks.appendChild(a);
+        });
+        multiBox.classList.add('show');
+        showToast('Wybierz odbiorców WhatsApp poniżej');
+      }
+    }
+
+    function sendEmail() {
+      const subjectPrefix = mode === 'zgloszenie' ? 'Zgłoszenie utrudnienia' : 'Odwołanie utrudnienia';
+      const droga = getVal('droga');
+      const subject = encodeURIComponent(`${subjectPrefix}${droga ? ' - ' + droga : ''}`);
+      const body = encodeURIComponent(document.getElementById('preview').value);
+      const emails = recipients.email.selected.join(',');
+      window.location.href = `mailto:${emails}?subject=${subject}&body=${body}`;
+    }
+
+    function clearForm() {
+      FIELD_IDS.forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderMessage();
+      showToast('Pola wyczyszczone');
+    }
+
+    FIELD_IDS.forEach(id => {
+      document.getElementById(id).addEventListener('input', renderMessage);
+    });
+
+    renderAllChips();
+    renderMessage();
+  </script>
+</body>
+</html>
