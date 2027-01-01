@@ -94,10 +94,10 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .input-row {
@@ -222,15 +222,11 @@
     }
 
     .recipient-block {
-      border-top: 1px solid #e2e8f0;
-      padding-top: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
       margin-top: 12px;
-    }
-
-    .recipient-block:first-child {
-      border-top: none;
-      padding-top: 0;
-      margin-top: 0;
     }
 
     .selected-count {
@@ -323,7 +319,17 @@
     .hint {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 4px;
+      line-height: 1.45;
+      margin-top: 7px;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 10px; }
+      .card { padding: 12px; }
+      .recipient-block { padding: 12px; }
+      .input-row { flex-wrap: wrap; }
+      .input-row input[type="text"] { flex-basis: 100%; }
+      .input-row .btn-save-chip { min-height: 40px; }
     }
 
     .toast {
@@ -513,41 +519,43 @@
     <div class="card">
       <div class="recipient-block">
         <label for="phoneInput">
-          Odbiorcy SMS (możesz zaznaczyć wielu naraz)
+          Odbiorcy SMS
           <span id="count-phone" class="selected-count"></span>
         </label>
         <div class="input-row">
-          <input type="text" id="phoneInput" placeholder="np. Dyżurny | 600123456 lub sam numer" />
+          <input type="text" id="phoneInput" placeholder="Nazwa | numer telefonu" />
           <button class="btn-save-chip" onclick="addRecipient('phone')">+ Dodaj</button>
           <button class="btn-save-chip" onclick="clearSelectedRecipients('phone')" title="Odznacz wszystkich">Odznacz</button>
         </div>
+        <div class="hint">Możesz zaznaczyć kilku odbiorców. Przykład: Dyżurny Kołobrzeg | +48 000 000 000</div>
         <div class="chips" id="chips-phone"></div>
       </div>
 
       <div class="recipient-block">
         <label for="waInput">
-          Odbiorcy WhatsApp (możesz zaznaczyć wielu naraz)
+          Odbiorcy WhatsApp
           <span id="count-wa" class="selected-count"></span>
         </label>
         <div class="input-row">
-          <input type="text" id="waInput" placeholder="np. Kierownik | 48600123456 lub 600123456" />
+          <input type="text" id="waInput" placeholder="Nazwa | numer telefonu" />
           <button class="btn-save-chip" onclick="addRecipient('wa')">+ Dodaj</button>
           <button class="btn-save-chip" onclick="clearSelectedRecipients('wa')" title="Odznacz wszystkich">Odznacz</button>
         </div>
         <div class="chips" id="chips-wa"></div>
-        <div class="hint">Dla Polski wystarczy 9 cyfr — aplikacja automatycznie doda kod 48 w linku WhatsApp.</div>
+        <div class="hint">Przykład: Dyżurny Kołobrzeg | +48 000 000 000. Dla polskich numerów możesz też wpisać same 9 cyfr.</div>
       </div>
 
       <div class="recipient-block">
         <label for="emailInput">
-          Odbiorcy E-mail (możesz zaznaczyć wielu naraz)
+          Odbiorcy e-mail
           <span id="count-email" class="selected-count"></span>
         </label>
         <div class="input-row">
-          <input type="text" id="emailInput" placeholder="np. PID | pid@przyklad.pl lub sam e-mail" />
+          <input type="text" id="emailInput" placeholder="Nazwa | adres e-mail" />
           <button class="btn-save-chip" onclick="addRecipient('email')">+ Dodaj</button>
           <button class="btn-save-chip" onclick="clearSelectedRecipients('email')" title="Odznacz wszystkich">Odznacz</button>
         </div>
+        <div class="hint">Możesz zaznaczyć kilku odbiorców. Przykład: Dyżurny | dyzurny@przyklad.pl</div>
         <div class="chips" id="chips-email"></div>
       </div>
     </div>
@@ -634,6 +642,11 @@
         const label = parts[0].trim();
         const value = parts.slice(1).join('|').trim();
         return { label: label || value, value: value || label };
+      }
+      const phoneMatch = trimmed.match(/(\+\d[\d\s().-]*\d)\s*$/);
+      if (phoneMatch && phoneMatch[1].replace(/\D/g, '').length >= 9) {
+        const label = trimmed.slice(0, phoneMatch.index).trim();
+        if (label) return { label, value: phoneMatch[1].trim() };
       }
       return { label: trimmed, value: trimmed };
     }
